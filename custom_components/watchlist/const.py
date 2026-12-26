@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "watchlist"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 STORAGE_VERSION = 1
 
 PANEL_PATH = "watchlist"

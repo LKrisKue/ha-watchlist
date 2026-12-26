@@ -6,6 +6,7 @@ import asyncio
 from collections import deque
 from datetime import datetime
 import logging
+import re
 import time
 from typing import Any
 from urllib.parse import quote as url_quote
@@ -13,14 +14,15 @@ from urllib.parse import quote as url_quote
 import aiohttp
 
 from . import parse
+from .const import VERSION
 from .parse import DAY, ParseError
 
 _LOGGER = logging.getLogger(__name__)
 
 YAHOO_HOSTS = ("https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com")
-# Yahoo turns away the default user agent of libraries
+# Says who is asking. Yahoo turns away libraries' default names, and programs that pretend to be a browser
 YAHOO_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "User-Agent": f"Mozilla/5.0 (compatible; ha-watchlist/{VERSION}; +https://github.com/LKrisKue/ha-watchlist)",
     "Accept": "application/json",
 }
 COINGECKO = "https://api.coingecko.com/api/v3"
@@ -116,7 +118,8 @@ class MarketApi:
             try:
                 return await self._get(f"{host}{path}", params, YAHOO_HEADERS)
             except WatchlistError as err:
-                if err.code == "not_found":
+                # The second host is for outages, not for getting around a limit
+                if err.code != "no_answer":
                     raise
                 error = err
         assert error is not None
@@ -175,6 +178,11 @@ class MarketApi:
             more = [r for r in await search(name) if r["name"] == name]
             symbols = {r["ref"] for r in more}
             rows = more + [r for r in rows if r["ref"] not in symbols]
+        elif re.search(r"\bishares\b", query, re.I) and not re.search(r"\bcore\b", query, re.I):
+            # The large funds are called "iShares Core …", which Yahoo does not find without that word
+            core = await search(re.sub(r"\bishares\b", "iShares Core", query, count=1, flags=re.I))
+            symbols = {r["ref"] for r in core}
+            rows = core + [r for r in rows if r["ref"] not in symbols]
         return rows
 
     async def search_coins(self, query: str) -> list[dict[str, Any]]:

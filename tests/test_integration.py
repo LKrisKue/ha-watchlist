@@ -146,6 +146,30 @@ async def test_isin_finds_all_exchanges(hass, entry, hass_ws_client, aioclient_m
     assert [r["ref"] for r in found] == ["EUNL.DE", "IWDA.L"]
 
 
+async def test_large_ishares_funds_are_found_without_core(hass, entry, hass_ws_client, aioclient_mock) -> None:
+    def answer(*symbols):
+        return {"quotes": [{"symbol": s, "longname": s, "quoteType": "ETF"} for s in symbols]}
+
+    url = r"https://query1\.finance\.yahoo\.com/v1/finance/search\?.*q=iShares.{1,3}"
+    aioclient_mock.get(re.compile(url + "Core"), json=answer("EUNK.DE", "BOTH.DE"))
+    aioclient_mock.get(re.compile(url + "MSCI"), json=answer("ESIF.DE", "BOTH.DE"))
+    client = await hass_ws_client(hass)
+    found = (await _call(client, "search", kind="etf", query="iShares MSCI Europe"))["result"]
+    assert [r["ref"] for r in found] == ["EUNK.DE", "BOTH.DE", "ESIF.DE"]
+
+
+async def test_yahoo_is_asked_openly_and_a_limit_is_respected(hass, entry, market, hass_ws_client, aioclient_mock) -> None:
+    client = await hass_ws_client(hass)
+    market(status=429)
+    count = aioclient_mock.call_count
+    assert (await _call(client, "add", **WORLD))["error"]["code"] == "rate_limit"
+    # No second attempt through the other host
+    assert aioclient_mock.call_count == count + 1
+    agent = aioclient_mock.mock_calls[-1][3]["User-Agent"]
+    assert "ha-watchlist/" in agent
+    assert "Chrome" not in agent
+
+
 async def test_config_flow_checks_the_key(hass, market) -> None:
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     given = {"currency": "EUR", "interval": 15, "api_key": "wrong"}
