@@ -419,7 +419,8 @@ var I2=Object.defineProperty;var _2=Object.getOwnPropertyDescriptor;var n=(M,H,C
       .controls { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
       .controls .ranges { flex: 1 1 340px; min-width: 0; }
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr)); gap: var(--sp-4); }
-      .tile { gap: var(--sp-3); width: 100%; height: 100%; padding: var(--sp-4); border: 0; text-align: left; cursor: pointer; }
+      /* Charts of a row line up at the bottom, however many lines the names take */
+      .tile { justify-content: space-between; gap: var(--sp-3); width: 100%; height: 100%; padding: var(--sp-4); border: 0; text-align: left; cursor: pointer; }
       .tile:hover { box-shadow: 0 0 0 1px var(--border-strong); }
       .tile .top { display: flex; justify-content: space-between; gap: var(--sp-3); }
       .tile .top > span { min-width: 0; }
@@ -432,7 +433,7 @@ var I2=Object.defineProperty;var _2=Object.getOwnPropertyDescriptor;var n=(M,H,C
       .edit { display: flex; justify-content: flex-end; }
       .message { display: grid; justify-items: center; align-content: center; gap: var(--sp-4); min-height: 60vh; text-align: center; }
       .message > svg { width: 48px; height: 48px; color: var(--ink-soft); }
-    `],n([x({attribute:!1})],h.prototype,"hass",2),n([x({type:Boolean})],h.prototype,"narrow",2),n([x({attribute:!1})],h.prototype,"route",2),n([x({attribute:!1})],h.prototype,"panel",2),n([u()],h.prototype,"localId",2),n([u()],h.prototype,"range",2),n([u()],h.prototype,"filter",2),n([u()],h.prototype,"adding",2),n([u()],h.prototype,"removing",2),n([u()],h.prototype,"settings",2),n([u()],h.prototype,"error",2);K("wl-price-chart",O);K("wl-sheet",E);K("wl-sort-list",P);K("wl-add-form",k);K("watchlist-panel",h);console.info("Watchlist 0.3.0");
+    `],n([x({attribute:!1})],h.prototype,"hass",2),n([x({type:Boolean})],h.prototype,"narrow",2),n([x({attribute:!1})],h.prototype,"route",2),n([x({attribute:!1})],h.prototype,"panel",2),n([u()],h.prototype,"localId",2),n([u()],h.prototype,"range",2),n([u()],h.prototype,"filter",2),n([u()],h.prototype,"adding",2),n([u()],h.prototype,"removing",2),n([u()],h.prototype,"settings",2),n([u()],h.prototype,"error",2);K("wl-price-chart",O);K("wl-sheet",E);K("wl-sort-list",P);K("wl-add-form",k);K("watchlist-panel",h);console.info("Watchlist 0.3.1");
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

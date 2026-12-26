@@ -72,7 +72,8 @@ export class WatchlistPanel extends LitElement {
       .controls { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
       .controls .ranges { flex: 1 1 340px; min-width: 0; }
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr)); gap: var(--sp-4); }
-      .tile { gap: var(--sp-3); width: 100%; height: 100%; padding: var(--sp-4); border: 0; text-align: left; cursor: pointer; }
+      /* Charts of a row line up at the bottom, however many lines the names take */
+      .tile { justify-content: space-between; gap: var(--sp-3); width: 100%; height: 100%; padding: var(--sp-4); border: 0; text-align: left; cursor: pointer; }
       .tile:hover { box-shadow: 0 0 0 1px var(--border-strong); }
       .tile .top { display: flex; justify-content: space-between; gap: var(--sp-3); }
       .tile .top > span { min-width: 0; }
