@@ -1,5 +1,11 @@
 export const RANGES = ["1d", "1w", "1m", "3m", "6m", "ytd", "1y", "5y", "max"] as const;
 export type Range = (typeof RANGES)[number];
+export const SIZES = ["s", "m", "l", "xl"] as const;
+export type Size = (typeof SIZES)[number];
+export interface View {
+  overview: Size;
+  detail: Size;
+}
 export type Kind = "crypto" | "etf";
 
 /** Values that a source does not have are null or missing */
@@ -48,6 +54,7 @@ export interface Asset {
 export interface Snapshot {
   assets: Asset[];
   currency: string;
+  view: View;
   can_edit: boolean;
 }
 

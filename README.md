@@ -20,6 +20,8 @@ Ausgewählte **Kryptowährungen und ETFs** als Charts mit wählbarem Zeitraum un
 4. In der Seitenleiste **Watchlist** öffnen und über **+** Werte hinzufügen. ETFs findet die Suche nach Name,
    Kürzel oder ISIN.
 
+Über das **Zahnrad** oben rechts stellst du die Größe der Charts ein, getrennt für Übersicht und Detailansicht.
+
 Ändern können die Liste nur Administratoren, ansehen alle.
 
 ## Dashboard-Karte
@@ -31,6 +33,7 @@ type: custom:watchlist-card
 title: Meine Werte                       # optional
 assets: [crypto_bitcoin, etf_eunl_de]    # optional, sonst alle
 range: 1m                                # 1d, 1w, 1m, 3m, 6m, ytd, 1y, 5y, max
+size: m                                  # Größe des Charts: s, m, l, xl
 show_ranges: true                        # Zeiträume zur Auswahl
 show_info: false                         # Kennzahlen darunter
 ```

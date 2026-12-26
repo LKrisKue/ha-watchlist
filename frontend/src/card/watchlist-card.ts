@@ -5,7 +5,7 @@ import { createTranslator, errorText, type Translate } from "../shared/i18n.ts";
 import { icon, mdiChartLine } from "../shared/icons.ts";
 import { age, change, chartOrState, figures, partStyles, rangeButtons, rangeChange } from "../shared/parts.ts";
 import { WatchlistStore } from "../shared/store.ts";
-import { RANGES, type Asset, type HomeAssistant, type Range } from "../shared/types.ts";
+import { RANGES, SIZES, type Asset, type HomeAssistant, type Range, type Size } from "../shared/types.ts";
 import { base } from "../styles/base.ts";
 import { tokens } from "../styles/tokens.ts";
 
@@ -14,9 +14,12 @@ export interface CardConfig {
   title?: string;
   assets?: string[];
   range?: Range;
+  size?: Size;
   show_ranges?: boolean;
   show_info?: boolean;
 }
+
+const HEIGHT: Record<Size, number> = { s: 120, m: 200, l: 320, xl: 460 };
 
 /**
  * One chart on a dashboard; several assets can be switched in place.
@@ -24,6 +27,7 @@ export interface CardConfig {
  *   type: custom:watchlist-card
  *   assets: [crypto_bitcoin, etf_eunl_de]   # optional, default all
  *   range: 1m                               # optional
+ *   size: l                                 # optional: s, m, l, xl
  *   show_ranges: false                      # optional, default true
  *   show_info: true                         # optional, default false
  */
@@ -58,6 +62,7 @@ export class WatchlistCard extends LitElement {
   setConfig(config: CardConfig): void {
     if (config.assets !== undefined && !Array.isArray(config.assets)) throw new Error("assets: list expected");
     if (config.range !== undefined && !RANGES.includes(config.range)) throw new Error(`range: ${RANGES.join(", ")}`);
+    if (config.size !== undefined && !SIZES.includes(config.size)) throw new Error(`size: ${SIZES.join(", ")}`);
     if (config.range !== this.config?.range) this.range = config.range ?? "1m";
     this.config = config;
   }
@@ -140,7 +145,7 @@ export class WatchlistCard extends LitElement {
         </div>
         <button type="button" class="icon-btn icon-btn--quiet" aria-label=${t("card.open")} title=${t("card.open")} @click=${() => this.openPanel(asset.id)}>${icon(mdiChartLine)}</button>
       </div>
-      ${chartOrState(store, asset, range, t, format, 200)}
+      ${chartOrState(store, asset, range, t, format, HEIGHT[this.config!.size ?? "m"])}
       ${this.config!.show_ranges === false ? nothing : rangeButtons(range, t, (r) => (this.range = r))}
       ${this.config!.show_info ? figures(store, asset, range, t, format) : nothing}
       <p class="soft small">${age(asset, t, format)}</p>

@@ -170,6 +170,17 @@ async def test_yahoo_is_asked_openly_and_a_limit_is_respected(hass, entry, marke
     assert "Chrome" not in agent
 
 
+async def test_chart_sizes_are_kept(hass, entry, hass_ws_client, hass_read_only_access_token) -> None:
+    client = await hass_ws_client(hass)
+    assert entry.runtime_data.snapshot()["view"] == {"overview": "m", "detail": "m"}
+    assert (await _call(client, "view", overview="xl"))["success"]
+    assert not (await _call(client, "view", detail="huge"))["success"]
+    guest = await hass_ws_client(hass, hass_read_only_access_token)
+    assert (await _call(guest, "view", detail="s"))["error"]["code"] == "unauthorized"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert entry.runtime_data.snapshot()["view"] == {"overview": "xl", "detail": "m"}
+
+
 async def test_config_flow_checks_the_key(hass, market) -> None:
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     given = {"currency": "EUR", "interval": 15, "api_key": "wrong"}

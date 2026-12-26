@@ -6,6 +6,7 @@ import type { HomeAssistant, Snapshot } from "../src/shared/types.ts";
 const snapshot = (...ids: string[]): Snapshot => ({
   assets: ids.map((id) => ({ id, kind: "crypto", ref: id, symbol: id, name: id, quote: null, fetched: null })),
   currency: "EUR",
+  view: { overview: "m", detail: "m" },
   can_edit: true,
 });
 const settle = () => new Promise((done) => setTimeout(done));

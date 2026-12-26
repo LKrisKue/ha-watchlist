@@ -2,13 +2,17 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { createFormat, type Format } from "../lib/format.ts";
 import { createTranslator, errorText, type Translate } from "../shared/i18n.ts";
-import { icon, mdiArrowDown, mdiArrowLeft, mdiArrowUp, mdiChartLine, mdiDelete, mdiPlus } from "../shared/icons.ts";
+import { icon, mdiArrowDown, mdiArrowLeft, mdiArrowUp, mdiChartLine, mdiCog, mdiDelete, mdiPlus } from "../shared/icons.ts";
 import { age, change, chartOrState, figures, partStyles, rangeButtons, rangeChange } from "../shared/parts.ts";
 import { WatchlistStore } from "../shared/store.ts";
-import { RANGES, type Asset, type HomeAssistant, type Kind, type PanelInfo, type Range, type Route } from "../shared/types.ts";
+import { RANGES, SIZES, type Asset, type HomeAssistant, type Kind, type PanelInfo, type Range, type Route, type Size, type View } from "../shared/types.ts";
 import { base } from "../styles/base.ts";
 import { tokens } from "../styles/tokens.ts";
 import type { WatchlistSheet } from "./sheet.ts";
+
+/** Height of the charts and, in the overview, the least width of a tile in px */
+const OVERVIEW: Record<Size, [height: number, width: number]> = { s: [56, 240], m: [88, 320], l: [160, 440], xl: [260, 640] };
+const DETAIL: Record<Size, [wide: number, narrow: number]> = { s: [220, 180], m: [340, 260], l: [480, 360], xl: [640, 460] };
 
 const REMEMBERED = "watchlist-range";
 
@@ -33,6 +37,7 @@ export class WatchlistPanel extends LitElement {
   @state() private filter: Kind | "all" = "all";
   @state() private adding = false;
   @state() private removing = false;
+  @state() private settings = false;
   @state() private error = "";
 
   private store = new WatchlistStore();
@@ -65,7 +70,7 @@ export class WatchlistPanel extends LitElement {
       main { max-width: 1200px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-7); }
       .controls { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
       .controls .ranges { flex: 1 1 340px; min-width: 0; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--sp-4); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr)); gap: var(--sp-4); }
       .tile { gap: var(--sp-3); width: 100%; height: 100%; padding: var(--sp-4); border: 0; text-align: left; cursor: pointer; }
       .tile:hover { box-shadow: 0 0 0 1px var(--border-strong); }
       .tile .top { display: flex; justify-content: space-between; gap: var(--sp-3); }
@@ -151,7 +156,7 @@ export class WatchlistPanel extends LitElement {
           ${change(rangeChange(asset, range, store.chart(asset.id, range)), format)}
         </span>
       </span>
-      ${chartOrState(store, asset, range, t, format, 88, true)}
+      ${chartOrState(store, asset, range, t, format, OVERVIEW[store.data!.view.overview][0], true)}
     </button></li>`;
   }
 
@@ -168,7 +173,7 @@ export class WatchlistPanel extends LitElement {
             </div>`
           : nothing}
       </div>
-      <ul class="grid">${assets.filter((a) => filter === "all" || a.kind === filter).map((a) => this.tile(a))}</ul>
+      <ul class="grid" style="--tile:${OVERVIEW[this.store.data!.view.overview][1]}px">${assets.filter((a) => filter === "all" || a.kind === filter).map((a) => this.tile(a))}</ul>
     </div>`;
   }
 
@@ -183,7 +188,7 @@ export class WatchlistPanel extends LitElement {
           <span class="soft">${t(`long.${range}`)}</span>
           <span class="soft small age">${asset.symbol} · ${age(asset, t, format)}</span>
         </div>
-        ${chartOrState(store, asset, range, t, format, this.narrow ? 260 : 340)}
+        ${chartOrState(store, asset, range, t, format, DETAIL[store.data!.view.detail][this.narrow ? 1 : 0])}
         ${rangeButtons(range, t, this.setRange)}
       </section>
       <section class="card">${figures(store, asset, range, t, format)}<p class="soft small">${t(`source.${asset.kind}`)}</p></section>
@@ -207,11 +212,25 @@ export class WatchlistPanel extends LitElement {
     </div>`;
   }
 
+  private sizes(key: keyof View) {
+    const { t, store } = this;
+    return html`<div class="group"><span class="label" id=${key}>${t(`settings.${key}`)}</span>
+      <div class="segments" role="group" aria-labelledby=${key}>
+        ${SIZES.map((s) => html`<button type="button" aria-pressed=${s === store.data!.view[key]} @click=${() => this.attempt(() => store.setView({ [key]: s }))}>${t(`size.${s}`)}</button>`)}
+      </div></div>`;
+  }
+
   private sheets(asset?: Asset) {
     const { t, store } = this;
     if (this.adding)
       return html`<wl-sheet .heading=${t("add.title")} .closeLabel=${t("common.close")} @closed=${() => (this.adding = false)}>
         <wl-add-form .store=${store} .t=${t}></wl-add-form>
+      </wl-sheet>`;
+    if (this.settings)
+      return html`<wl-sheet .heading=${t("settings.title")} .closeLabel=${t("common.close")} @closed=${() => (this.settings = false)}>
+        ${this.sizes("overview")}${this.sizes("detail")}
+        ${this.error ? html`<p class="error-text" role="alert">${this.error}</p>` : nothing}
+        <p class="soft small">${t("settings.note")}</p>
       </wl-sheet>`;
     if (!this.removing || !asset) return nothing;
     const close = () => this.renderRoot.querySelector<WatchlistSheet>("wl-sheet")?.close();
@@ -241,6 +260,9 @@ export class WatchlistPanel extends LitElement {
             ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>`
             : nothing}
         <h1>${asset?.name ?? "Watchlist"}</h1>
+        ${data?.can_edit
+          ? html`<button type="button" class="icon-btn icon-btn--quiet" aria-label=${t("settings.title")} title=${t("settings.title")} @click=${() => { this.error = ""; this.settings = true; }}>${icon(mdiCog)}</button>`
+          : nothing}
         ${data?.can_edit && !asset
           ? html`<button type="button" class="icon-btn add" aria-label=${t("add.title")} @click=${() => (this.adding = true)}>${icon(mdiPlus)}</button>`
           : nothing}

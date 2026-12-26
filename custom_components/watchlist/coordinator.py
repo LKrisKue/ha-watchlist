@@ -24,6 +24,7 @@ from .const import (
     CONF_INTERVAL,
     CRYPTO,
     DEFAULT_INTERVAL,
+    DEFAULT_VIEW,
     DOMAIN,
     ETF,
     MAX_AGE,
@@ -60,6 +61,7 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             entry.options.get(CONF_API_KEY) or None,
         )
         self.assets: list[dict[str, str]] = []
+        self.view = dict(DEFAULT_VIEW)
         self.data = {}
         # Open panels and cards, told when the integration is unloaded
         self.views: set[Callable[[], None]] = set()
@@ -70,7 +72,9 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self._failing: set[str] = set()
 
     async def async_load(self) -> None:
-        self.assets = (await self._store.async_load() or {}).get("assets", [])
+        stored = await self._store.async_load() or {}
+        self.assets = stored.get("assets", [])
+        self.view = {**DEFAULT_VIEW, **stored.get("view", {})}
 
     def asset(self, asset_id: str) -> dict[str, str]:
         for asset in self.assets:
@@ -122,6 +126,7 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 for a in self.assets
             ],
             "currency": self.api.currency,
+            "view": self.view,
         }
 
     # ─── Charts ────────────────────────────────────────────────────────────
@@ -151,8 +156,12 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     # ─── Changing the list ─────────────────────────────────────────────────
 
     async def _save(self) -> None:
-        await self._store.async_save({"assets": self.assets})
+        await self._store.async_save({"assets": self.assets, "view": self.view})
         self.async_update_listeners()
+
+    async def async_set_view(self, change: dict[str, str]) -> None:
+        self.view = {**self.view, **change}
+        await self._save()
 
     async def async_add(self, kind: str, ref: str, name: str, symbol: str) -> str:
         """Only what has a quote gets on the list."""

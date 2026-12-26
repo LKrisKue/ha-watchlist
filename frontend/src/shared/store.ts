@@ -1,5 +1,5 @@
 import type { ReactiveElement } from "lit";
-import type { Asset, ChartData, HomeAssistant, Kind, Range, SearchResult, Snapshot } from "./types.ts";
+import type { Asset, ChartData, HomeAssistant, Kind, Range, SearchResult, Snapshot, View } from "./types.ts";
 
 const RETRY_MS = 1500;
 
@@ -108,6 +108,10 @@ export class WatchlistStore {
 
   add(kind: Kind, { ref, name, symbol }: SearchResult): Promise<string> {
     return this.call("add", { kind, ref, name, symbol });
+  }
+
+  setView(change: Partial<View>): Promise<void> {
+    return this.call("view", change);
   }
 
   remove(asset_id: string): Promise<void> {

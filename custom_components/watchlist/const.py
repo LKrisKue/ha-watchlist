@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "watchlist"
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 STORAGE_VERSION = 1
 
 PANEL_PATH = "watchlist"
@@ -20,6 +20,10 @@ DEFAULT_INTERVAL = 10
 CRYPTO = "crypto"
 ETF = "etf"
 MAX_ASSETS = 40
+
+# Size of the charts, the same for everybody; each dashboard card has its own
+SIZES = ("s", "m", "l", "xl")
+DEFAULT_VIEW = {"overview": "m", "detail": "m"}
 
 # Range → how long a chart stays fresh, in seconds
 RANGES = {

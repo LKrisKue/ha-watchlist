@@ -26,7 +26,8 @@ const assets = query.has("empty") ? [] : [
   asset("etf_vwrl_as", "etf", "ALLW.AS", "Muster All-World UCITS ETF Distributing", 164.98, 0.63, { ...fund, dividends: 2.2162, dividend_yield: 1.34, last_dividend: 1797494400, exchange: "Amsterdam" }),
   asset("crypto_tiny", "crypto", "TINY", "Tinycoin", 0.00001234, 12.4, { ...crypto, rank: 812 }),
 ];
-const snapshot = (): Snapshot => ({ assets: [...assets], currency: "EUR", can_edit: !query.has("guest") });
+let view: Snapshot["view"] = { overview: "m", detail: "m" };
+const snapshot = (): Snapshot => ({ assets: [...assets], currency: "EUR", view, can_edit: !query.has("guest") });
 let send: (event: Snapshot) => void = () => {};
 const views = new Set<(event: Snapshot) => void>();
 send = (e) => views.forEach((v) => v(e));
@@ -59,6 +60,7 @@ const hass = {
     if (msg.type === "watchlist/add") assets.push(asset(String(msg.ref), "etf", String(msg.symbol), String(msg.name), 50, 1, fund));
     if (msg.type === "watchlist/remove") assets.splice(assets.findIndex((a) => a.id === msg.asset_id), 1);
     if (msg.type === "watchlist/sort") assets.sort((a, b) => (msg.order as string[]).indexOf(a.id) - (msg.order as string[]).indexOf(b.id));
+    if (msg.type === "watchlist/view") view = { ...view, ...msg };
     send(snapshot());
     return null;
   },
@@ -67,7 +69,7 @@ const hass = {
 if (query.has("card")) {
   customElements.define("ha-card", class extends HTMLElement {});
   document.body.insertAdjacentHTML("beforeend", "<style>ha-card{display:block;border-radius:12px;background:var(--card-background-color)}watchlist-card{max-width:440px;margin:16px}</style>");
-  for (const config of [{}, { title: "Meine ETFs", assets: ["etf_vwrl_as"], range: "1y", show_info: true, show_ranges: false }]) {
+  for (const config of [{}, { title: "Meine ETFs", assets: ["etf_vwrl_as"], size: "l", range: "1y", show_info: true, show_ranges: false }]) {
     const card = Object.assign(document.createElement("watchlist-card"), { hass }) as HTMLElement & { setConfig(c: object): void };
     card.setConfig({ type: "custom:watchlist-card", ...config });
     document.body.append(card);

@@ -2,10 +2,10 @@ import { LitElement, html, nothing } from "lit";
 import { state } from "lit/decorators.js";
 import { createTranslator, type TextKey, type Translate } from "../shared/i18n.ts";
 import { WatchlistStore } from "../shared/store.ts";
-import { RANGES, type HomeAssistant } from "../shared/types.ts";
+import { RANGES, SIZES, type HomeAssistant } from "../shared/types.ts";
 import type { CardConfig } from "./watchlist-card.ts";
 
-const DEFAULTS = { range: "1m", show_ranges: true, show_info: false } as const;
+const DEFAULTS = { range: "1m", size: "m", show_ranges: true, show_info: false } as const;
 
 /** The card's settings in the dashboard editor */
 export class WatchlistCardEditor extends LitElement {
@@ -43,6 +43,7 @@ export class WatchlistCardEditor extends LitElement {
       { name: "title", selector: { text: {} } },
       { name: "assets", selector: { select: { multiple: true, mode: "list", options } } },
       { name: "range", selector: { select: { mode: "dropdown", options: RANGES.map((r) => ({ value: r, label: t(`long.${r}`) })) } } },
+      { name: "size", selector: { select: { mode: "dropdown", options: SIZES.map((s) => ({ value: s, label: t(`size.${s}`) })) } } },
       { name: "show_ranges", selector: { boolean: {} } },
       { name: "show_info", selector: { boolean: {} } },
     ];
@@ -54,7 +55,7 @@ export class WatchlistCardEditor extends LitElement {
     // Only what differs from the default ends up in the dashboard
     if (!config.title) delete config.title;
     if (!config.assets?.length) delete config.assets;
-    for (const key of ["range", "show_ranges", "show_info"] as const) if (config[key] === DEFAULTS[key]) delete config[key];
+    for (const key of ["range", "size", "show_ranges", "show_info"] as const) if (config[key] === DEFAULTS[key]) delete config[key];
     this.config = config;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }

@@ -12,7 +12,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .api import WatchlistError
-from .const import CRYPTO, DOMAIN, ETF, MAX_ASSETS, RANGES
+from .const import CRYPTO, DOMAIN, ETF, MAX_ASSETS, RANGES, SIZES
 from .coordinator import WatchlistCoordinator
 
 type Connection = websocket_api.ActiveConnection
@@ -43,7 +43,7 @@ def with_list(handler: Handler) -> Callable[..., Awaitable[None]]:
 
 @callback
 def async_register_websocket(hass: HomeAssistant) -> None:
-    for command in (ws_subscribe, ws_chart, ws_search, ws_add, ws_remove, ws_sort):
+    for command in (ws_subscribe, ws_chart, ws_search, ws_add, ws_remove, ws_sort, ws_view):
         websocket_api.async_register_command(hass, command)
 
 
@@ -138,3 +138,17 @@ async def ws_remove(msg: dict[str, Any], coordinator: WatchlistCoordinator) -> N
 @with_list
 async def ws_sort(msg: dict[str, Any], coordinator: WatchlistCoordinator) -> None:
     await coordinator.async_sort(msg["order"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/view",
+        vol.Optional("overview"): vol.In(SIZES),
+        vol.Optional("detail"): vol.In(SIZES),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+@with_list
+async def ws_view(msg: dict[str, Any], coordinator: WatchlistCoordinator) -> None:
+    await coordinator.async_set_view({key: msg[key] for key in ("overview", "detail") if key in msg})
