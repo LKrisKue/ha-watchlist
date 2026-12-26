@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Watchlist",
+        "description": "You choose the coins and ETFs afterwards in the sidebar under Watchlist.",
+        "data": {
+          "currency": "Currency for crypto",
+          "interval": "Update every",
+          "api_key": "CoinGecko key (optional)"
+        },
+        "data_description": {
+          "currency": "ETFs keep the currency of their exchange.",
+          "api_key": "Works without one. With a free Demo key, CoinGecko answers more reliably."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "CoinGecko does not accept this key.",
+      "cannot_connect": "CoinGecko cannot be reached right now."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "currency": "Currency for crypto",
+          "interval": "Update every",
+          "api_key": "CoinGecko key (optional)"
+        },
+        "data_description": {
+          "currency": "ETFs keep the currency of their exchange.",
+          "api_key": "Works without one. With a free Demo key, CoinGecko answers more reliably."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "CoinGecko does not accept this key.",
+      "cannot_connect": "CoinGecko cannot be reached right now."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "price": {
+        "name": "Price"
+      },
+      "change": {
+        "name": "Change today"
+      }
+    }
+  }
+}

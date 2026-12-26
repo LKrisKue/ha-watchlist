@@ -1,0 +1,14 @@
+{
+  "domain": "watchlist",
+  "name": "Watchlist",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/LKrisKue/ha-watchlist",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/LKrisKue/ha-watchlist/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
