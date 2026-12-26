@@ -12,7 +12,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .api import WatchlistError
-from .const import CRYPTO, DOMAIN, ETF, MAX_ASSETS, RANGES, SIZES
+from .const import CRYPTO, DOMAIN, ETF, MAX_ASSETS, ORDERS, RANGES, SIZES
 from .coordinator import WatchlistCoordinator
 
 type Connection = websocket_api.ActiveConnection
@@ -145,10 +145,11 @@ async def ws_sort(msg: dict[str, Any], coordinator: WatchlistCoordinator) -> Non
         vol.Required("type"): f"{DOMAIN}/view",
         vol.Optional("overview"): vol.In(SIZES),
         vol.Optional("detail"): vol.In(SIZES),
+        vol.Optional("order"): vol.In(ORDERS),
     }
 )
 @websocket_api.require_admin
 @websocket_api.async_response
 @with_list
 async def ws_view(msg: dict[str, Any], coordinator: WatchlistCoordinator) -> None:
-    await coordinator.async_set_view({key: msg[key] for key in ("overview", "detail") if key in msg})
+    await coordinator.async_set_view({key: msg[key] for key in ("overview", "detail", "order") if key in msg})

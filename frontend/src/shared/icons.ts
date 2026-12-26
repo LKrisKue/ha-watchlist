@@ -1,5 +1,5 @@
 import { svg, type SVGTemplateResult } from "lit";
-export { mdiArrowDown, mdiArrowLeft, mdiArrowUp, mdiChartLine, mdiClose, mdiCog, mdiDelete, mdiPlus } from "@mdi/js";
+export { mdiArrowLeft, mdiChartLine, mdiClose, mdiCog, mdiDelete, mdiDragHorizontalVariant, mdiPlus } from "@mdi/js";
 
 /** Material Design icon as inline SVG – works inside and outside Home Assistant. */
 export const icon = (path: string): SVGTemplateResult =>

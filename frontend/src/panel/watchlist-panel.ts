@@ -2,13 +2,14 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { createFormat, type Format } from "../lib/format.ts";
 import { createTranslator, errorText, type Translate } from "../shared/i18n.ts";
-import { icon, mdiArrowDown, mdiArrowLeft, mdiArrowUp, mdiChartLine, mdiCog, mdiDelete, mdiPlus } from "../shared/icons.ts";
+import { icon, mdiArrowLeft, mdiChartLine, mdiCog, mdiDelete, mdiPlus } from "../shared/icons.ts";
 import { age, change, chartOrState, figures, partStyles, rangeButtons, rangeChange } from "../shared/parts.ts";
 import { WatchlistStore } from "../shared/store.ts";
-import { RANGES, SIZES, type Asset, type HomeAssistant, type Kind, type PanelInfo, type Range, type Route, type Size, type View } from "../shared/types.ts";
+import { RANGES, SIZES, type Asset, type HomeAssistant, type Kind, type PanelInfo, type Range, type Route, type Size } from "../shared/types.ts";
 import { base } from "../styles/base.ts";
 import { tokens } from "../styles/tokens.ts";
 import type { WatchlistSheet } from "./sheet.ts";
+import type { SortList } from "./sort-list.ts";
 
 /** Height of the charts and, in the overview, the least width of a tile in px */
 const OVERVIEW: Record<Size, [height: number, width: number]> = { s: [56, 240], m: [88, 320], l: [160, 440], xl: [260, 640] };
@@ -81,8 +82,7 @@ export class WatchlistPanel extends LitElement {
       .now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); }
       .now .price { font-size: var(--fs-hero); font-weight: 600; line-height: 1.2; }
       .now .age { flex-basis: 100%; }
-      .edit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-      .edit .btn { margin-left: auto; }
+      .edit { display: flex; justify-content: flex-end; }
       .message { display: grid; justify-items: center; align-content: center; gap: var(--sp-4); min-height: 60vh; text-align: center; }
       .message > svg { width: 48px; height: 48px; color: var(--ink-soft); }
     `,
@@ -179,7 +179,6 @@ export class WatchlistPanel extends LitElement {
 
   private detail(asset: Asset) {
     const { store, t, format, range } = this;
-    const list = store.data!.assets;
     return html`<div class="stack">
       <section class="card">
         <div class="now">
@@ -194,9 +193,6 @@ export class WatchlistPanel extends LitElement {
       <section class="card">${figures(store, asset, range, t, format)}<p class="soft small">${t(`source.${asset.kind}`)}</p></section>
       ${store.data!.can_edit
         ? html`<div class="edit">
-            <button type="button" class="icon-btn" aria-label=${t("edit.up")} title=${t("edit.up")} ?disabled=${list[0] === asset} @click=${() => this.attempt(() => store.move(asset.id, -1))}>${icon(mdiArrowUp)}</button>
-            <button type="button" class="icon-btn" aria-label=${t("edit.down")} title=${t("edit.down")} ?disabled=${list.at(-1) === asset} @click=${() => this.attempt(() => store.move(asset.id, 1))}>${icon(mdiArrowDown)}</button>
-            <span class="soft small num">${list.indexOf(asset) + 1} / ${list.length}</span>
             <button type="button" class="btn btn--small" @click=${() => (this.removing = true)}>${icon(mdiDelete)}${t("edit.remove")}</button>
           </div>`
         : nothing}
@@ -212,7 +208,23 @@ export class WatchlistPanel extends LitElement {
     </div>`;
   }
 
-  private sizes(key: keyof View) {
+  private order() {
+    const { t, store } = this;
+    const { view, assets } = store.data!;
+    return html`<div class="group"><span class="label" id="order">${t("settings.order")}</span>
+      <div class="segments" role="group" aria-labelledby="order">
+        ${(["manual", "name"] as const).map((o) => html`<button type="button" aria-pressed=${o === view.order} @click=${() => this.attempt(() => store.setView({ order: o }))}>${t(`settings.${o}`)}</button>`)}
+      </div>
+      ${view.order === "manual" && assets.length > 1
+        ? html`<wl-sort-list .assets=${assets} .t=${t} @sorted=${async (e: CustomEvent<string[]>) => {
+            const list = e.target as SortList;
+            if (!(await this.attempt(() => store.sort(e.detail)))) list.reset();
+          }}></wl-sort-list>`
+        : nothing}
+    </div>`;
+  }
+
+  private sizes(key: "overview" | "detail") {
     const { t, store } = this;
     return html`<div class="group"><span class="label" id=${key}>${t(`settings.${key}`)}</span>
       <div class="segments" role="group" aria-labelledby=${key}>
@@ -228,7 +240,7 @@ export class WatchlistPanel extends LitElement {
       </wl-sheet>`;
     if (this.settings)
       return html`<wl-sheet .heading=${t("settings.title")} .closeLabel=${t("common.close")} @closed=${() => (this.settings = false)}>
-        ${this.sizes("overview")}${this.sizes("detail")}
+        ${this.order()}${this.sizes("overview")}${this.sizes("detail")}
         ${this.error ? html`<p class="error-text" role="alert">${this.error}</p>` : nothing}
         <p class="soft small">${t("settings.note")}</p>
       </wl-sheet>`;

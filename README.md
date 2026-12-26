@@ -20,7 +20,8 @@ Ausgewählte **Kryptowährungen und ETFs** als Charts mit wählbarem Zeitraum un
 4. In der Seitenleiste **Watchlist** öffnen und über **+** Werte hinzufügen. ETFs findet die Suche nach Name,
    Kürzel oder ISIN.
 
-Über das **Zahnrad** oben rechts stellst du die Größe der Charts ein, getrennt für Übersicht und Detailansicht.
+Über das **Zahnrad** oben rechts stellst du die Größe der Charts ein, getrennt für Übersicht und
+Detailansicht, und die Reihenfolge der Werte: alphabetisch oder eine eigene, per Ziehen sortiert.
 
 Ändern können die Liste nur Administratoren, ansehen alle.
 

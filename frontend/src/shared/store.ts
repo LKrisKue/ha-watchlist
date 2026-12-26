@@ -118,13 +118,7 @@ export class WatchlistStore {
     return this.call("remove", { asset_id });
   }
 
-  /** Moves an asset by one place among those shown */
-  move(id: string, step: -1 | 1): Promise<void> {
-    const order = this.data!.assets.map((a) => a.id);
-    const from = order.indexOf(id);
-    const to = from + step;
-    if (to < 0 || to >= order.length) return Promise.resolve();
-    [order[from], order[to]] = [order[to], order[from]];
+  sort(order: string[]): Promise<void> {
     return this.call("sort", { order });
   }
 }

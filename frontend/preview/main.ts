@@ -26,8 +26,8 @@ const assets = query.has("empty") ? [] : [
   asset("etf_vwrl_as", "etf", "ALLW.AS", "Muster All-World UCITS ETF Distributing", 164.98, 0.63, { ...fund, dividends: 2.2162, dividend_yield: 1.34, last_dividend: 1797494400, exchange: "Amsterdam" }),
   asset("crypto_tiny", "crypto", "TINY", "Tinycoin", 0.00001234, 12.4, { ...crypto, rank: 812 }),
 ];
-let view: Snapshot["view"] = { overview: "m", detail: "m" };
-const snapshot = (): Snapshot => ({ assets: [...assets], currency: "EUR", view, can_edit: !query.has("guest") });
+let view: Snapshot["view"] = { overview: "m", detail: "m", order: "manual" };
+const snapshot = (): Snapshot => ({ assets: view.order === "name" ? [...assets].sort((a, b) => a.name.localeCompare(b.name)) : [...assets], currency: "EUR", view, can_edit: !query.has("guest") });
 let send: (event: Snapshot) => void = () => {};
 const views = new Set<(event: Snapshot) => void>();
 send = (e) => views.forEach((v) => v(e));

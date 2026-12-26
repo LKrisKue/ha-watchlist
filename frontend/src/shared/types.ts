@@ -5,6 +5,8 @@ export type Size = (typeof SIZES)[number];
 export interface View {
   overview: Size;
   detail: Size;
+  /** By name, or as arranged by the user */
+  order: "manual" | "name";
 }
 export type Kind = "crypto" | "etf";
 

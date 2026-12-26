@@ -119,11 +119,14 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         return time.time() - self._fetched.get(asset_id, 0) < MAX_AGE
 
     def snapshot(self) -> dict[str, Any]:
-        """What panel and card show."""
+        """What panel and card show. The user's own order is kept while the list is shown by name."""
+        assets = self.assets
+        if self.view["order"] == "name":
+            assets = sorted(assets, key=lambda a: a["name"].casefold())
         return {
             "assets": [
                 {**a, "quote": self.data.get(a["id"]), "fetched": int(self._fetched.get(a["id"], 0)) or None}
-                for a in self.assets
+                for a in assets
             ],
             "currency": self.api.currency,
             "view": self.view,

@@ -6,7 +6,7 @@ import type { HomeAssistant, Snapshot } from "../src/shared/types.ts";
 const snapshot = (...ids: string[]): Snapshot => ({
   assets: ids.map((id) => ({ id, kind: "crypto", ref: id, symbol: id, name: id, quote: null, fetched: null })),
   currency: "EUR",
-  view: { overview: "m", detail: "m" },
+  view: { overview: "m", detail: "m", order: "manual" },
   can_edit: true,
 });
 const settle = () => new Promise((done) => setTimeout(done));
@@ -47,12 +47,4 @@ test("a failed chart does not ask again and again", async () => {
   store.retryChart("a", "1m");
   store.chart("a", "1m");
   assert.equal(calls.length, 2);
-});
-
-test("moving swaps neighbours and stops at the ends", async () => {
-  const { store, calls } = connected(() => null);
-  store.handle(snapshot("a", "b", "c"));
-  await store.move("b", -1);
-  await store.move("a", -1);
-  assert.deepEqual(calls.map((c) => c.order), [["b", "a", "c"]]);
 });

@@ -172,13 +172,27 @@ async def test_yahoo_is_asked_openly_and_a_limit_is_respected(hass, entry, marke
 
 async def test_chart_sizes_are_kept(hass, entry, hass_ws_client, hass_read_only_access_token) -> None:
     client = await hass_ws_client(hass)
-    assert entry.runtime_data.snapshot()["view"] == {"overview": "m", "detail": "m"}
+    assert entry.runtime_data.snapshot()["view"] == {"overview": "m", "detail": "m", "order": "manual"}
     assert (await _call(client, "view", overview="xl"))["success"]
     assert not (await _call(client, "view", detail="huge"))["success"]
     guest = await hass_ws_client(hass, hass_read_only_access_token)
     assert (await _call(guest, "view", detail="s"))["error"]["code"] == "unauthorized"
     assert await hass.config_entries.async_reload(entry.entry_id)
-    assert entry.runtime_data.snapshot()["view"] == {"overview": "xl", "detail": "m"}
+    assert entry.runtime_data.snapshot()["view"] == {"overview": "xl", "detail": "m", "order": "manual"}
+
+
+async def test_order_by_name_keeps_the_own_order(hass, entry, hass_ws_client) -> None:
+    client = await _fill(hass, hass_ws_client)
+    await _call(client, "sort", order=["etf_vwrl_as", "crypto_bitcoin"])
+
+    def shown():
+        return [a["id"] for a in entry.runtime_data.snapshot()["assets"]]
+
+    assert shown() == ["etf_vwrl_as", "crypto_bitcoin"]
+    assert (await _call(client, "view", order="name"))["success"]
+    assert shown() == ["crypto_bitcoin", "etf_vwrl_as"]
+    assert (await _call(client, "view", order="manual"))["success"]
+    assert shown() == ["etf_vwrl_as", "crypto_bitcoin"]
 
 
 async def test_config_flow_checks_the_key(hass, market) -> None:
