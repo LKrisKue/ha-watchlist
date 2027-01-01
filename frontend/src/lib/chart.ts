@@ -1,4 +1,4 @@
-import type { Point } from "../shared/types.ts";
+import type { Point, Range } from "../shared/types.ts";
 
 /** Round steps (1, 2, 2.5, 5 × 10ⁿ) inside the range, about `count` of them */
 export function ticks(min: number, max: number, count = 4): { values: number[]; step: number } {
@@ -55,4 +55,11 @@ export function labels(points: Point[], count: number, text: (seconds: number) =
     if (result.at(-1)?.text !== label) result.push({ index, text: label });
   }
   return result;
+}
+
+/** Range that suits the labels: in January, "year to date" is only a few days long */
+export function labelRange(points: Point[], range: Range): Range {
+  if (range !== "ytd") return range;
+  const days = (points.at(-1)![0] - points[0][0]) / 86400;
+  return days <= 1.5 ? "1d" : days <= 10 ? "1w" : days <= 45 ? "1m" : range;
 }

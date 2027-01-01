@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bounds, labels, summarize, ticks } from "../src/lib/chart.ts";
+import { bounds, labelRange, labels, summarize, ticks } from "../src/lib/chart.ts";
 import { createFormat, decimals } from "../src/lib/format.ts";
 import type { Point } from "../src/shared/types.ts";
 
@@ -41,4 +41,13 @@ test("small coins keep their digits", () => {
   assert.equal(f.axis(0.00014, 0.00002), "0,00014");
   assert.equal(f.axis(50000, 5000), "50.000");
   assert.equal(f.axis(2.5, 2.5), "2,5");
+});
+
+test("labels of a young year", () => {
+  const until = (days: number): Point[] => [[0, 1], [days * 86400, 2]];
+  assert.equal(labelRange(until(0.8), "ytd"), "1d");
+  assert.equal(labelRange(until(6), "ytd"), "1w");
+  assert.equal(labelRange(until(30), "ytd"), "1m");
+  assert.equal(labelRange(until(200), "ytd"), "ytd");
+  assert.equal(labelRange(until(0.8), "1y"), "1y");
 });

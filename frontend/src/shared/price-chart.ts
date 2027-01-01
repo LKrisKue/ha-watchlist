@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
-import { bounds, labels, ticks } from "../lib/chart.ts";
+import { bounds, labelRange, labels, ticks } from "../lib/chart.ts";
 import type { Format } from "../lib/format.ts";
 import { base } from "../styles/base.ts";
 import type { Translate } from "./i18n.ts";
@@ -123,6 +123,7 @@ export class PriceChart extends LitElement {
     if (mini) return html`<svg viewBox="0 0 ${width} ${height}" height=${height} aria-hidden="true">${drawing}</svg>`;
 
     const { active } = this;
+    const labelled = labelRange(points, range);
     const count = Math.max(2, Math.min(6, Math.floor((right - left) / 90)));
     return html`
       <svg class="full" viewBox="0 0 ${width} ${height}" height=${height} tabindex="0" role="img"
@@ -132,7 +133,7 @@ export class PriceChart extends LitElement {
         ${grid!.values.map((v, i) => svg`<line class="rule" x1=${left} x2=${width} y1=${y(v)} y2=${y(v)}></line>
           <text x=${left - 8} y=${y(v) + 4} text-anchor="end">${texts[i]}</text>`)}
         ${drawing}
-        ${labels(points, count, (s) => format.tick(s, range)).map(
+        ${labels(points, count, (s) => format.tick(s, labelled)).map(
           (l) => svg`<text x=${x(l.index)} y=${height - 6} text-anchor="middle">${l.text}</text>`
         )}
         ${active >= 0
@@ -142,7 +143,7 @@ export class PriceChart extends LitElement {
       </svg>
       ${active >= 0
         ? html`<div class="tip" role="status" style=${x(active) > (left + right) / 2 ? `right:${width - x(active) + 12}px` : `left:${x(active) + 12}px`}>
-            <span class="soft">${format.at(points[active][0], range)}</span>
+            <span class="soft">${format.at(points[active][0], labelled)}</span>
             <strong class="num">${format.price(prices[active], currency)}</strong>
             <span class="num">${format.change((prices[active] / reference - 1) * 100)}</span>
           </div>`

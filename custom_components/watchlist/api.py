@@ -51,6 +51,15 @@ COIN_RANGES = {
     "1y": (365, "1d"),
     "5y": (5 * 365, "1wk"),
 }
+
+
+def ytd_interval(day: int) -> str:
+    """One price a day is too little while the year is young: on 1 January it would be a single point."""
+    if day <= 5:
+        return "5m"
+    return "30m" if day <= 21 else "1h" if day <= 50 else "1d"
+
+
 # Farther apart than this, Yahoo's symbol is a different coin
 SAME_COIN = 0.03
 
@@ -190,8 +199,11 @@ class MarketApi:
 
     # ─── Charts ────────────────────────────────────────────────────────────
 
-    async def fund_chart(self, symbol: str, span: str) -> dict[str, Any]:
+    async def fund_chart(self, symbol: str, span: str, traded: datetime | None) -> dict[str, Any]:
+        """`traded`: last trade. Until the first one of a new year, "ytd" is still the old year."""
         range_, interval = FUND_RANGES[span]
+        if span == "ytd" and traded:
+            interval = ytd_interval(traded.timetuple().tm_yday)
         payload = await self._yahoo_chart(symbol, {"range": range_, "interval": interval})
         try:
             return parse.yahoo_chart(payload, whole=span == "max")
@@ -210,6 +222,8 @@ class MarketApi:
 
         if price and self._on_yahoo.get(coin, True):
             interval = "1mo" if span == "max" else COIN_RANGES[span][1]
+            if span == "ytd":
+                interval = ytd_interval(now.timetuple().tm_yday)
             window = (
                 {"range": "max"} if span == "max" else {"period1": str(start), "period2": str(end)}
             )

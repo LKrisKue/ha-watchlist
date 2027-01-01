@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import re
+from unittest.mock import patch
 
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -237,3 +238,24 @@ async def test_limiter_makes_the_next_one_wait() -> None:
     for _ in range(3):
         await limit.wait()
     assert time.monotonic() - start >= 0.19
+
+
+async def test_year_to_date_in_january(hass, entry, market, hass_ws_client, aioclient_mock) -> None:
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    await _fill(hass, hass_ws_client)
+    coordinator = entry.runtime_data
+
+    async def interval(asset_id: str, now: str) -> str:
+        coordinator._charts.clear()
+        with patch("custom_components.watchlist.coordinator.dt_util.now", return_value=datetime.fromisoformat(now)):
+            await coordinator.async_chart(asset_id, "ytd")
+        return aioclient_mock.mock_calls[-1][1].query["interval"]
+
+    assert await interval("crypto_bitcoin", "2026-12-26T12:00:00+01:00") == "1d"
+    assert await interval("crypto_bitcoin", "2027-01-01T18:00:00+01:00") == "5m"
+    assert await interval("crypto_bitcoin", "2027-02-10T12:00:00+01:00") == "1h"
+    # The last trade was in December: the exchange still shows the old year
+    assert await interval("etf_vwrl_as", "2027-01-01T18:00:00+01:00") == "1d"
+    # First trading day
+    coordinator.data["etf_vwrl_as"]["time"] = 1799053200
+    assert await interval("etf_vwrl_as", "2027-01-04T12:00:00+01:00") == "5m"

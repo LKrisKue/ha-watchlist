@@ -139,16 +139,21 @@ class WatchlistCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         asset = self.asset(asset_id)
         key = (asset_id, span)
         # Several open dashboards ask for the same chart at the same time
+        now = dt_util.now()
+        # At the start of the year "ytd" is as short as the ranges that are refreshed often
+        fresh_for = RANGES["1w"] if span == "ytd" and now.timetuple().tm_yday <= 21 else RANGES[span]
         async with self._locks.setdefault(key, asyncio.Lock()):
             cached = self._charts.get(key)
-            if cached and time.monotonic() - cached[0] < RANGES[span]:
+            if cached and time.monotonic() - cached[0] < fresh_for:
                 return cached[1]
             try:
+                quote = self.data.get(asset_id) or {}
                 if asset["kind"] == ETF:
-                    chart = await self.api.fund_chart(asset["ref"], span)
+                    traded = dt_util.as_local(dt_util.utc_from_timestamp(quote["time"])) if quote.get("time") else None
+                    chart = await self.api.fund_chart(asset["ref"], span, traded)
                 else:
-                    price = (self.data.get(asset_id) or {}).get("price")
-                    chart = await self.api.coin_chart(asset["ref"], asset["symbol"], span, price, dt_util.now())
+                    price = quote.get("price")
+                    chart = await self.api.coin_chart(asset["ref"], asset["symbol"], span, price, now)
             except WatchlistError:
                 if cached:
                     return cached[1]
